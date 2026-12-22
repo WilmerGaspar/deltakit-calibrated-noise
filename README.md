@@ -41,7 +41,7 @@ Options:
 | Path | What it is |
 |---|---|
 | `deltakit_calibrated_noise/` | The package: `CalibratedPhysicalNoise`. |
-| `tests/` | 5 tests. The main one checks that uniform values give the same detector error model as Deltakit's `PhysicalNoise`. Others check that per-qubit values are used, that a missing coupler raises an error, that T2 > 2·T1 is refused, and that decay during gates adds error. |
+| `tests/` | 7 tests. The main one checks that uniform values give the same detector error model as Deltakit's `PhysicalNoise`. Others check that per-qubit values are used, that a missing coupler raises an error, that T2 > 2·T1 is refused, that decay during gates adds error, that the native circuit keeps the code's detectors, and that all 17 qubits wait before any is measured. |
 | `examples/garnet/` | Surface-17 (distance-3 rotated surface code) on IQM Garnet, compared with a real hardware run. |
 | `examples/garnet/garnet_calibration.json` | IQM's Garnet example noise model from iqm-client (20 qubits, 30 couplers), with the 4 Surface-17 placements. **Example values, not a live calibration.** |
 | `examples/garnet/data/iqm_raw_job_01a271c9.json` | IQM's raw export of the hardware job used below. |
@@ -56,7 +56,7 @@ Options:
 
 | Model | Placement 0 | Placement 1 | Placement 2 | Placement 3 |
 |---|---|---|---|---|
-| Deltakit `PhysicalNoise` (chip average) | 2.37 % | 2.37 % | 2.37 % | 2.37 % |
+| Deltakit `PhysicalNoise` (chip average) | 2.33 % | 2.33 % | 2.33 % | 2.33 % |
 | `CalibratedPhysicalNoise` (per qubit) | 2.25 % | 2.49 % | 2.44 % | 2.29 % |
 | `CalibratedPhysicalNoise` + decay during gates | 3.09 % | 3.30 % | 3.31 % | 3.12 % |
 
@@ -67,12 +67,14 @@ The per-qubit model ranks them: placement 0 is about 10 % better than placement 
 
 | Wait | Real chip | Uniform `PhysicalNoise` | Calibrated | Calibrated + decay during gates |
 |---|---|---|---|---|
-| 0 µs | 2.25 ± 0.33 % | 2.28 % | 2.17 % | 2.73 % |
-| 2 µs | 6.60 ± 0.56 % | 5.27 % | 6.00 % | 6.87 % |
-| 5 µs | 11.30 ± 0.71 % | 10.85 % | 12.77 % | 13.67 % |
-| χ² (3 points) | | 6.1 | 5.6 | 13.7 |
+| 0 µs | 2.25 ± 0.33 % | 2.22 % | 2.17 % | 2.73 % |
+| 2 µs | 6.70 ± 0.56 % | 5.30 % | 6.00 % | 6.91 % |
+| 5 µs | 11.60 ± 0.72 % | 10.84 % | 12.77 % | 13.71 % |
+| χ² (3 points) | | 7.4 | 4.1 | 10.9 |
 
-The real-chip column is the hardware data decoded with each model's own error model (PyMatching). It barely changes between models (6.55 % instead of 6.60 % at 2 µs with the last one).
+The real-chip column is the hardware data decoded with each model's own error model (PyMatching). It barely changes between models (11.65 % instead of 11.60 % at 5 µs with the second one).
+
+> **Correction (22 December 2026).** The first version of this example added the wait *after* the 8 ancillas had been measured, but on the chip all 17 qubits wait and are then measured together. The code, the table and the figure are now corrected, and a test checks it. The logical errors changed little (for example 13.67 % → 13.71 %, and the decoded chip data 11.30 % → 11.60 % at 5 µs). Without a wait, the error model is exactly the same as before; small changes there are sampling noise. The `CalibratedPhysicalNoise` package itself did not change.
 
 **What this shows, honestly:**
 - All three models follow the rise in error with waiting time. IQM's own simulator (`IQMFakeGarnet`) stays flat at about 2 %, because it does not model the wait.
@@ -110,6 +112,8 @@ Con valores iguales en todos los qubits da exactamente lo mismo que `PhysicalNoi
 Con los valores de ejemplo de IQM Garnet, el modelo uniforme da el mismo error en las 4 posiciones del código en el chip. El modelo por qubit sí las distingue: la posición 0 es un 10 % mejor que la 1.
 Frente al chip real, los tres modelos siguen la subida del error con la espera, pero con valores de ejemplo ninguno ajusta los 3 puntos dentro de las barras de error.
 El siguiente paso es cargar la calibración del mismo día del experimento.
+
+**Corrección (22 de diciembre de 2026):** la primera versión del ejemplo medía los 8 qubits auxiliares antes de la espera; en el chip esperan los 17. El código, la tabla y la gráfica ya están corregidos. El error lógico cambió poco y el paquete no cambió.
 
 ## License / Licencia
 
