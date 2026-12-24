@@ -64,6 +64,7 @@ The uniform model gives the same number for all 4 placements.
 The per-qubit model ranks them: placement 0 is about 10 % better than placement 1.
 
 **2. Against the real chip.** Job `01a271c9-2936-7343-b72e-4907523920a5` ran one round of Surface-17 on IQM Garnet, with 0, 2 or 5 µs of extra wait before the final measurement (2,000 shots each).
+Hardware results on IQM Garnet in this repository were created using IQM Resonance.
 
 | Wait | Real chip | Uniform `PhysicalNoise` | Calibrated | Calibrated + decay during gates |
 |---|---|---|---|---|
